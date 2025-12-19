@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تهنئة الدرش لعام 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #d4af37;
+            --accent: #c41e3a;
+            --bg: #090d13;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg);
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .glass-box {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            max-width: 550px;
+            width: 90%;
+            transition: all 0.8s ease;
+        }
+
+        .countdown-wrap {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .count-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 12px;
+            min-width: 65px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .count-num {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            display: block;
+        }
+
+        .count-txt {
+            font-size: 0.7rem;
+            color: var(--primary);
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.4rem;
+            text-align: center;
+            width: 85%;
+            outline: none;
+            transition: 0.3s;
+            padding: 10px 0;
+            margin-bottom: 25px;
+        }
+
+        .btn-magic {
+            background: linear-gradient(45deg, var(--accent), #ff4d6d);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.4s;
+        }
+
+        #wish-content {
+            display: none;
+            opacity: 0;
+        }
+
+        .year-display {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .el-darsh {
+            font-family: 'Georgia', serif;
+            font-size: 2.2rem;
+            color: white;
+            margin: 10px 0;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .name-reveal {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        /* زر واتساب */
+        #share-btn {
+            display: none;
+            margin-top: 20px;
+            background: #25d366;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        #audio-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+    <audio id="xmasSong" loop src="https://www.chosic.com/wp-content/uploads/2021/11/Jingle-Bells-3.mp3"></audio>
+
+    <div class="glass-box">
+        <div id="countdown-section">
+            <h2 id="timer-label">⌛ المتبقي على 2026:</h2>
+            <div class="countdown-wrap">
+                <div class="count-box"><span class="count-num" id="d">00</span><span class="count-txt">أيام</span></div>
+                <div class="count-box"><span class="count-num" id="h">00</span><span class="count-txt">ساعات</span>
+                </div>
+                <div class="count-box"><span class="count-num" id="m">00</span><span class="count-txt">دقائق</span>
+                </div>
+                <div class="count-box"><span class="count-num" id="s">00</span><span class="count-txt">ثواني</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="input-phase">
+            <input type="text" id="userName" placeholder="اكتب اسمك هنا..." autocomplete="off">
+            <br>
+            <button class="btn-magic" onclick="revealMagic()">ابدأ العرض ✨</button>
+        </div>
+        <div id="wish-content">
+            <h1 class="year-display">2026</h1>
+            <div class="el-darsh">𝕰𝖑 𝕯𝖆𝖗𝖘𝖍</div>
+            <div class="name-reveal" id="targetName"></div>
+
+            <p style="color: #ced4da; line-height: 1.8; font-size: 1.2rem; max-width: 90%; margin: 0 auto;">
+                في هذه اللحظة الساحرة، أتمنى لك عاماً يتلألأ بالنجاح،
+                ويفيض بالحب والسعادة في كل تفاصيله.<br>
+                <span style="color: var(--primary); font-weight: bold; font-size: 1.4rem;">
+                    عـام جـديـد.. بـدايةٌ جميله 🎊⭐
+                </span>
+            </p>
+
+            <div style="font-size: 2.8rem; margin-top: 15px;">🎇🥳🌠</div>
+            <a id="share-btn" href="#" target="_blank">أرسل لمن تحب✅</a>
+        </div>
+
+    </div>
+
+    <button id="audio-toggle" onclick="toggleAudio()">🎵</button>
+
+    <script>
+        function updateTimer() {
+            const target = new Date("January 1, 2026 00:00:00").getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+            if (diff > 0) {
+                document.getElementById('d').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('h').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('m').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('s').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+            }
+        }
+        setInterval(updateTimer, 1000);
+
+        function revealMagic() {
+            const name = document.getElementById('userName').value;
+            if (!name) { alert("اكتب اسمك!"); return; }
+
+            document.getElementById('xmasSong').play();
+            document.getElementById('input-phase').style.display = 'none';
+            document.getElementById('countdown-section').style.display = 'none';
+
+            const content = document.getElementById('wish-content');
+            content.style.display = 'block';
+            setTimeout(() => content.style.opacity = "1", 50);
+            document.getElementById('targetName').innerText = name;
+
+            // تفعيل زر الواتساب
+            const shareBtn = document.getElementById('share-btn');
+            shareBtn.style.display = 'inline-block';
+            shareBtn.href = `https://wa.me/?text=شاهد تهنئة الدرش الخاصة بي لعام 2026 باسم ${name} ✨`;
+
+            launchConfetti();
+            setInterval(createSnowflake, 200);
+        }
+
+        function createSnowflake() {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.innerHTML = '❄';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = Math.random() * 20 + 10 + 'px';
+            flake.style.opacity = Math.random();
+            flake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            document.body.appendChild(flake);
+            setTimeout(() => flake.remove(), 5000);
+        }
+
+        function launchConfetti() {
+            var end = Date.now() + 5000;
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#d4af37', '#c41e3a'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#d4af37', '#c41e3a'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function toggleAudio() {
+            const audio = document.getElementById('xmasSong');
+            audio.paused ? audio.play() : audio.pause();
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function init() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 150; i++) stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.5, s: Math.random() * 0.4 });
+        }
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "white";
+            stars.forEach(st => {
+                ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+                st.y += st.s; if (st.y > canvas.height) st.y = 0;
+            });
+            requestAnimationFrame(draw);
+        }
+        window.onresize = init; init(); draw();
+    </script>
+</body>
+
+</html>
